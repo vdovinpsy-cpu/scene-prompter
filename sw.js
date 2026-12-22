@@ -1,5 +1,5 @@
 // Офлайн-кэш: сначала сеть, при её отсутствии — кэш.
-const CACHE = 'scene-prompter-v2';
+const CACHE = 'scene-prompter-v3';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

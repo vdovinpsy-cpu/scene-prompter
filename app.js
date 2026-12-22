@@ -61,7 +61,27 @@ function splitSentences(text) {
     .filter(Boolean)
     .join('\n');
 }
+// Название ролика -> латиница для имён файлов: «Матчасть проём» -> matchast-proem
+const TR = { а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',
+  р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya' };
+function slugify(s) {
+  return s.toLowerCase().split('').map((c) => (c in TR ? TR[c] : c)).join('')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
+}
+function fileSlug() {
+  const fromTitle = slugify(state.title || '');
+  if (fromTitle) return fromTitle;
+  const first = (scenes[0] || parseScenes(state.script)[0] || '').split(/\s+/).slice(0, 3).join(' ');
+  return slugify(first) || 'rolik';
+}
+function updateExample() {
+  $('#file-example').textContent = `Файлы: ${fileSlug()}_scene-01.mp4, ${fileSlug()}_scene-02.mp4…`;
+}
+$('#title').value = state.title || '';
+$('#title').addEventListener('input', () => { state.title = $('#title').value; save(); updateExample(); });
+
 function updateCount() {
+  updateExample();
   const n = parseScenes($('#script').value).length;
   $('#scene-count').textContent = n ? `Сцен: ${n}` : '';
 }
@@ -359,7 +379,7 @@ document.querySelectorAll('[data-close]').forEach((b) => {
 
 // ---------- Клипы ----------
 const ext = (type) => (type.includes('mp4') ? 'mp4' : 'webm');
-const fileName = (i, t) => `scene-${String(i + 1).padStart(2, '0')}.${ext(t.type)}`;
+const fileName = (i, t) => `${fileSlug()}_scene-${String(i + 1).padStart(2, '0')}.${ext(t.type)}`;
 const toFile = (i) => { const t = takes.get(i); return new File([t.blob], fileName(i, t), { type: t.type.split(';')[0] }); };
 
 function renderClips() {
@@ -417,7 +437,7 @@ $('#btn-share-all').onclick = async () => {
   if (!navigator.canShare || !navigator.canShare({ files })) {
     return toast('Этот браузер не умеет делиться файлами — используй «Скачать все»');
   }
-  try { await navigator.share({ files, title: 'Сцены ролика' }); }
+  try { await navigator.share({ files, title: state.title || 'Сцены ролика' }); }
   catch (e) { if (e.name !== 'AbortError') toast('Не получилось: ' + e.message); }
 };
 
