@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#111111">
+<title>Суфлёр по сценам</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Экран 1: текст -->
+<section id="edit" class="screen active">
+  <header class="bar">
+    <h1>Суфлёр по сценам</h1>
+  </header>
+  <div class="edit-body">
+    <label for="script">Текст ролика. Одна строка = одна сцена.</label>
+    <textarea id="script" placeholder="Вставь текст и нажми «Разбить по предложениям», или пиши сразу по строке на сцену."></textarea>
+    <div class="row">
+      <button id="btn-split" class="btn">Разбить по предложениям</button>
+      <span id="scene-count" class="muted"></span>
+    </div>
+    <button id="btn-start" class="btn primary big">Начать съёмку</button>
+    <p class="muted small">Снятые дубли хранятся в памяти браузера на телефоне, пока ты их не удалишь.</p>
+  </div>
+</section>
+
+<!-- Экран 2: съёмка -->
+<section id="shoot" class="screen">
+  <video id="preview" autoplay playsinline muted></video>
+
+  <div id="prompter">
+    <div class="prompter-top">
+      <button id="btn-back" class="icon" aria-label="К тексту">✕</button>
+      <span id="scene-label">Сцена 1 / 1</span>
+      <button id="btn-settings" class="icon" aria-label="Настройки">⚙</button>
+    </div>
+    <div id="scene-text"></div>
+    <div id="scene-next" class="muted"></div>
+  </div>
+
+  <div id="face-band"><span>Держи лицо в этой полосе</span></div>
+
+  <div id="countdown" hidden></div>
+  <div id="rec-timer" hidden>● 0:00</div>
+
+  <div id="controls">
+    <div id="dots"></div>
+    <div class="ctrl-row">
+      <button id="btn-prev" class="icon big" aria-label="Предыдущая сцена">‹</button>
+      <button id="btn-clips" class="icon" aria-label="Клипы">▦</button>
+      <button id="btn-rec" aria-label="Запись"><span></span></button>
+      <button id="btn-flip" class="icon" aria-label="Сменить камеру">⟲</button>
+      <button id="btn-next" class="icon big" aria-label="Следующая сцена">›</button>
+    </div>
+  </div>
+
+  <!-- Настройки -->
+  <div id="settings" class="sheet" hidden>
+    <h2>Настройки</h2>
+    <label>Размер текста <input id="set-font" type="range" min="18" max="56" step="2"></label>
+    <label>Микрофон <select id="set-mic"></select></label>
+    <label class="check"><input id="set-countdown" type="checkbox"> Отсчёт 3-2-1 перед записью</label>
+    <label class="check"><input id="set-autonext" type="checkbox"> После записи — следующая сцена</label>
+    <label class="check"><input id="set-band" type="checkbox"> Показывать полосу для лица</label>
+    <p id="cam-info" class="muted small"></p>
+    <button class="btn" data-close>Готово</button>
+  </div>
+
+  <!-- Клипы -->
+  <div id="clips" class="sheet" hidden>
+    <h2>Клипы</h2>
+    <ol id="clip-list"></ol>
+    <div class="row wrap">
+      <button id="btn-share-all" class="btn primary">Поделиться всеми</button>
+      <button id="btn-dl-all" class="btn">Скачать все</button>
+      <button id="btn-clear" class="btn danger">Удалить дубли</button>
+    </div>
+    <button class="btn" data-close>Закрыть</button>
+  </div>
+
+  <!-- Просмотр дубля -->
+  <div id="player" class="sheet" hidden>
+    <video id="player-video" controls playsinline></video>
+    <button class="btn" data-close>Закрыть</button>
+  </div>
+</section>
+
+<div id="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
