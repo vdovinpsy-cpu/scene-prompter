@@ -264,6 +264,75 @@ function stopRec() {
   if (recorder && recorder.state === 'recording') recorder.stop();
 }
 
+// ---------- Bluetooth-пульт ----------
+// Пульт для камеры — это Bluetooth-клавиатура: обычно шлёт «громкость +» (iOS-кнопка)
+// или Enter (Android-кнопка). Свою кнопку можно запомнить в настройках.
+const DEFAULT_KEYS = ['AudioVolumeUp', 'AudioVolumeDown', 'VolumeUp', 'VolumeDown', 'Enter', 'NumpadEnter',
+  'MediaPlayPause', 'MediaPlay', 'MediaPause', 'Camera', 'k:24', 'k:25', 'k:66', 'k:174', 'k:175', 'k:179'];
+const keyId = (e) => (e.key && e.key !== 'Unidentified' ? e.key : 'k:' + e.keyCode);
+const keyMatches = (e) => {
+  const ids = [e.key, e.code, 'k:' + e.keyCode];
+  const learned = state.shutterKey ? [state.shutterKey] : [];
+  return [...learned, ...DEFAULT_KEYS].some((k) => ids.includes(k));
+};
+let learning = false;
+let lastShutter = 0;
+
+function shutter() {
+  const now = Date.now();
+  if (now - lastShutter < 700) return;     // пульты часто шлют сигнал дважды
+  lastShutter = now;
+  $('#btn-rec').click();
+}
+
+document.addEventListener('keydown', (e) => {
+  if (!$('#shoot').classList.contains('active')) return;
+  const label = `${e.key || '?'} · ${e.code || '—'} · ${e.keyCode}`;
+  if (learning) {
+    e.preventDefault();
+    state.shutterKey = keyId(e); save();
+    learning = false;
+    $('#btn-learn').textContent = 'Запомнить кнопку пульта';
+    $('#remote-last').textContent = `запомнена: ${label}`;
+    $('#remote-last').classList.add('ok');
+    return;
+  }
+  if (!$('#settings').hidden) {             // в настройках только показываем, что пришло
+    $('#remote-last').textContent = label + (keyMatches(e) ? ' — подходит' : ' — не знаю такую, нажми «Запомнить»');
+    $('#remote-last').classList.toggle('ok', keyMatches(e));
+    e.preventDefault();
+    return;
+  }
+  if (keyMatches(e)) {
+    e.preventDefault();
+    if (!e.repeat) shutter();
+  } else if (e.key === 'ArrowRight' || e.key === 'PageDown') go(1);
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(-1);
+}, true);
+
+$('#btn-learn').onclick = (e) => {
+  e.currentTarget.blur();
+  learning = true;
+  e.currentTarget.textContent = 'Жду нажатия на пульте…';
+};
+
+// Пульты в режиме «медиакнопок» (play/pause) приходят через Media Session.
+if ('mediaSession' in navigator) {
+  for (const a of ['play', 'pause', 'nexttrack', 'previoustrack']) {
+    try {
+      navigator.mediaSession.setActionHandler(a, () => {
+        if (!$('#shoot').classList.contains('active')) return;
+        if (a === 'nexttrack' && !busy) go(1);
+        else if (a === 'previoustrack' && !busy) go(-1);
+        else shutter();
+      });
+    } catch (err) {}
+  }
+}
+
+// Кнопки на экране не должны держать фокус, иначе Enter с пульта «нажмёт» их второй раз.
+document.querySelectorAll('#controls button').forEach((b) => b.addEventListener('click', () => b.blur()));
+
 // ---------- Настройки ----------
 function applySettings() {
   $('#scene-text').style.fontSize = state.font + 'px';

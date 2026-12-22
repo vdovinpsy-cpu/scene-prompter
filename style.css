@@ -72,6 +72,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sheet select { background: #262626; color: #f2f2f2; border: 1px solid #3a3a3a; border-radius: 10px; padding: 10px; font-size: 15px; }
 .sheet input[type=checkbox] { width: 22px; height: 22px; }
 
+.remote { display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
+#remote-last.ok { color: #4caf50; }
+
 #clip-list { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
 #clip-list li { font-size: 14px; }
 #clip-list .clip-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
