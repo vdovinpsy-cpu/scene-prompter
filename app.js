@@ -457,3 +457,8 @@ function toast(msg) {
 }
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+// Доступ для import.js
+window.appState = state;
+$('#set-whisper').value = state.whisper || 'base';
+$('#set-whisper').onchange = (e) => { state.whisper = e.target.value; save(); };

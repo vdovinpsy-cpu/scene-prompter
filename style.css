@@ -74,6 +74,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sheet select { background: #262626; color: #f2f2f2; border: 1px solid #3a3a3a; border-radius: 10px; padding: 10px; font-size: 15px; }
 .sheet input[type=checkbox] { width: 22px; height: 22px; }
 
+#import-status { background: #1c1c1c; border: 1px solid #333; border-radius: 10px; padding: 10px 12px; color: #ddd; }
+#btn-dictate.on { background: #e53935; border-color: #e53935; color: #fff; }
+.edit-body { overflow: auto; }
+
 .remote { display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
 #remote-last.ok { color: #4caf50; }
 
@@ -86,3 +90,5 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 #toast { position: fixed; left: 50%; bottom: 140px; transform: translateX(-50%); z-index: 10;
   background: rgba(30,30,30,.95); padding: 10px 16px; border-radius: 10px; font-size: 14px; max-width: 90%; text-align: center; }
+label.inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+label.inline select { background: #262626; color: #f2f2f2; border: 1px solid #3a3a3a; border-radius: 8px; padding: 6px; font-size: 14px; }
